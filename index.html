@@ -1,0 +1,96 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Second Serve • Dining pilot</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f7f5ec;font:16px/1.48 Arial,sans-serif;color:#173e32}main,nav{width:min(1140px,93%);margin:auto}header,.dark{background:#103e32;color:#fffef4}nav,.line{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}nav{padding:18px 0}strong{font-size:24px;letter-spacing:-1px}svg{vertical-align:middle;margin-right:10px}small,label,button,.btn{font:bold 13px/1.4 Arial}small{letter-spacing:1px;text-transform:uppercase}button,.btn{padding:10px 16px;border:1px solid #a4b9ab;border-radius:24px;cursor:pointer;background:transparent;color:inherit;display:inline-block}button:hover,.btn:hover{background:#d5f987;color:#133e32}#status{color:#dcfc99}h1,h2,b{font:normal 48px/1.08 Georgia,serif;letter-spacing:-1.5px}h1{margin:12px 0}h2{font-size:30px;letter-spacing:-.7px;margin:0 0 16px}p{margin:8px 0 12px}section,article,details{padding:24px;border:1px solid #d6dacf;border-radius:18px;background:#fffefa;min-width:0}section,details{margin:18px 0}.hero{padding:30px 0 20px;display:grid;grid-template-columns:2fr 1fr;gap:30px;align-items:center}.hero p{max-width:665px}.grid{display:grid;grid-template-columns:1.15fr 1fr;gap:16px}.dark{border:0}.dark b{color:#d8fb8e;display:block;margin:12px 0}.tag{display:inline-block;background:#e3eddf;padding:5px 10px;border-radius:7px;font:bold 12px Arial}.bar{display:flex;height:40px;margin:8px 0 16px;border-radius:7px;overflow:hidden;background:#f4f1e7}.bar span{display:grid;place-items:center;color:white;font:bold 14px Arial;background:#126953;overflow:hidden}.bar span+span{background:#fcb576;color:#4b300f}.key{font-size:14px;display:flex;gap:14px;margin-bottom:20px}.key i{display:inline-block;width:12px;height:12px;border-radius:50%;background:#126953;margin-right:6px}.key span+span i{background:#fcb576}.note{padding:13px;background:#f3f3e8;border-radius:9px;font-size:15px}.ledger div{padding:10px 0;border-bottom:1px solid #e8e7df}.ledger div:last-child{font-weight:bold;border:0}.ledger span:last-child{font-variant-numeric:tabular-nums}.inputs{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:12px 0}input{display:block;width:100%;padding:10px;border:1px solid #bdcabe;background:white;font-size:18px;border-radius:7px;margin-top:5px;color:inherit}summary{font-weight:bold;cursor:pointer}table{border-collapse:collapse;font-size:14px;width:100%}td,th{padding:9px;text-align:right;border-bottom:1px solid #eee;white-space:nowrap}td:first-child,th:first-child{text-align:left}a{color:#11614e}footer{padding:10px 0 40px;font-size:14px}.actions{display:flex;gap:8px;flex-wrap:wrap}#err{color:#983519;font-weight:bold}#plot{display:flex;gap:5px;height:104px;margin:15px 0;background:linear-gradient(transparent 49%,#777 49%,#777 50%,transparent 50%)}#plot div{flex:1;position:relative}#plot i{position:absolute;width:100%;border-radius:3px;background:#116650}#plot em{position:absolute;bottom:-18px;width:100%;text-align:center;font:12px Arial}.muted{font-size:14px;color:#50655d}
+@media(max-width:780px){.grid,.hero{grid-template-columns:1fr}.inputs{grid-template-columns:1fr 1fr}h1{font-size:38px}section,article,details{padding:17px}nav{gap:6px}.hero{gap:8px}nav strong{font-size:20px}}
+@media print{.actions,button,details,footer{display:none}.hero,.grid{grid-template-columns:1fr 1fr}body{font-size:12px;print-color-adjust:exact}h1,b{font-size:30px}h2{font-size:20px}article,section{padding:12px;break-inside:avoid}.hero{padding:10px 0}@page{size:A4;margin:9mm}}
+</style>
+<header><nav><strong><svg width="38" height="36" viewBox="0 0 40 36" aria-hidden="true"><path d="M1 15H39Q35 32 20 32T1 15" fill="#d8fb8e"/><path d="M9 12Q15 0 21 12M21 12Q27 0 33 12" stroke="#ffb574" stroke-width="3" fill="none"/></svg>Second Serve</strong><small id="status">Simulated pilot</small><a style="color:white" href="./SecondServe-Brief.pdf">Read the case brief ↗</a><button onclick="print()">Print decision brief</button></nav></header>
+<main>
+<div class="hero"><div><small>Campus dining &nbsp; / &nbsp; 14 matched lunch pairs</small><h1 id="title"></h1><p id="why"></p><span class="tag" id="service"></span></div>
+<article class="dark"><small>Modelled first-year net</small><b id="net"></b><div id="range"></div><p id="scale"></p></article></div>
+<div class="grid"><article><h2>Where did the food go?</h2><div class="key"><span><i></i>Plate returns</span><span><i></i>Unserved food discarded</span></div><div id="bars"></div><p id="shift" class="note"></p></article>
+<article><h2>What changes on the bill?</h2><div class="ledger" id="cash"></div><p class="muted" id="break"></p></article></div>
+<section><div class="line"><h2>Stress-test the rollout</h2><button id="reset">Reset assumptions</button></div>
+<div class="inputs"><label>Diners per lunch<input type="number" id="n" min="1" max="100000" value="450"></label><label>Lunches per year<input type="number" id="days" min="1" max="366" value="240"></label><label>Setup cost (₹)<input type="number" id="setup" min="0" max="10000000" value="12000"></label><label>Ingredient savings realised (%)<input type="number" id="rate" min="0" max="100" value="80"></label></div>
+<div class="muted">Assumptions for one dining hall. Reduce realisation if purchase orders cannot adjust. Extra operating costs still apply in full.</div></section>
+<section><div class="line"><h2>Does the result hold across menus?</h2><small id="wins"></small></div><div class="muted">Net operating savings per diner by matched pair, before setup. Orange means a loss. See the table for exact values.</div><div id="plot"></div></section>
+<details><summary>Inspect the 14 comparisons</summary><div style="overflow:auto"><table><thead><tr><th>Pair</th><th>Usual day</th><th>Choice day</th><th>Less waste (g/diner)</th><th>Net (₹/diner)</th><th>Wait change (min)</th></tr></thead><tbody id="tbody"></tbody></table></div></details>
+<section><h2>Run this at one mess</h2><p>Repeat each weekday menu a week later. On “choice” days offer a small or regular first portion, free refills and a staged final batch. On “usual” days keep service unchanged. Record actual ingredients issued and extra labour. Check for leftovers in both places.</p>
+<div class="actions"><button id="plan">Get blank field plan ↓</button><button id="sample">Download example ↓</button><button id="pick">Load completed CSV</button><input hidden style="display:none" type="file" accept=".csv" id="file"><button id="restore">Restore example</button></div><p id="err" role="alert"></p><p class="muted">Use all 28 rows with the original schedule. Enter aggregate numbers only. Files stay in this browser session. Reloading restores the example.</p></section>
+<details><summary>Measurement guide and decision rules</summary><p>Count unique diners. Weigh discarded edible food from plates and unserved batches separately in kg, excluding bins and preparation scraps. Record ingredients consumed at consistent unit prices, incremental service costs in rupees, unmet meal requests and average queue minutes from ten evenly spaced observations. Track menu changes separately and repeat invalid pairs.</p>
+<p>Each pair has equal weight. Savings = usual ingredient cost per diner less choice cost, multiplied by realisation for positive mean savings only, minus the change in extra cost per diner. The chart uses the same multiplier across pairs. The range uses a paired 95% t interval on these adjusted differences, scaled to the year less setup. It assumes independent pairs and fixed inputs. It excludes price and demand uncertainty.</p>
+<p>Proposed gate for a second pilot: no unfilled requests in either arm, average wait increase ≤1 minute, lower interval bounds above zero for total waste reduction and first-year net. Any shortage requires investigation. Never restrict regular portions. Confirm purchasing and student feedback before scaling.</p></details>
+<footer>Independent student case · No campus endorsement. <a href="https://webfiles.amrita.edu/2025/10/campus-food-waste-tracking-at-amrita-vishwa-vidyapeetham.pdf">Amrita field study</a> inspired separate waste measurement. All example lunch records are synthetic.</footer></main>
+<script>
+const demo=`pair,day,arm,diners,plate_kg,unserved_kg,ingredients_inr,extra_inr,unfilled,wait_min
+1,1,choice,531,15.6,5.93,15259,154,0,3.1
+2,2,choice,408,12.15,4.35,12487,97,0,3.3
+3,3,usual,510,17.34,3.0,16952,0,0,2.8
+4,4,choice,509,13.67,4.88,15471,142,0,3.4
+5,5,choice,444,6.84,8.38,15675,124,0,3.4
+6,6,usual,453,16.3,5.65,16197,0,0,3.0
+7,7,usual,472,14.96,6.22,16631,0,0,2.8
+1,8,usual,488,17.87,4.43,14493,0,0,3.1
+2,9,usual,420,16.77,4.22,13079,0,0,2.7
+3,10,choice,482,10.93,4.98,15674,86,0,3.3
+4,11,usual,526,21.43,3.4,16593,0,0,3.1
+5,12,usual,427,11.71,4.26,15216,0,0,3.0
+6,13,choice,476,13.52,10.32,16890,135,0,3.3
+7,14,choice,493,12.78,8.76,16945,99,0,3.5
+8,15,choice,355,8.44,5.16,13500,113,0,3.4
+9,16,usual,505,19.74,3.59,16964,0,0,2.6
+10,17,usual,464,16.88,5.5,17568,0,0,3.1
+11,18,usual,420,14.98,2.41,12979,0,0,3.3
+12,19,choice,476,10.55,7.88,13917,141,0,3.4
+13,20,usual,451,17.02,4.5,14101,0,0,2.7
+14,21,choice,452,13.56,5.09,12549,150,0,3.0
+8,22,usual,372,13.61,2.56,14288,0,0,3.2
+9,23,choice,503,16.51,4.65,16253,142,0,3.5
+10,24,choice,471,12.34,8.98,17557,112,0,3.2
+11,25,choice,408,7.43,4.63,12347,142,0,3.2
+12,26,usual,479,13.79,5.71,14205,0,0,3.1
+13,27,choice,441,11.24,6.47,13430,116,0,3.0
+14,28,usual,437,17.61,2.94,12914,0,0,3.1
+`, $=id=>document.getElementById(id), txt=(id,v)=>$(id).textContent=v, sum=a=>a.reduce((x,y)=>x+y,0),mean=a=>sum(a)/a.length,ci=a=>2.16037*Math.sqrt(sum(a.map(x=>(x-mean(a))**2))/13/14),money=x=>(x<0?'−':'')+'₹'+Math.abs(Math.round(x)).toLocaleString('en-IN'),f=x=>x.toFixed(2),lines=demo.trim().split('\n'),plan=lines.map((r,i)=>i?r.split(',').slice(0,3).join(',')+',,,,,,,':r).join('\n');
+function parse(s){
+ const rows=s.trim().split(/\r?\n/);if(rows.length!==29||rows.shift()!==lines[0])throw Error('Use the original header and 28 lunch rows.');
+ const pairs=Array.from({length:14},()=>({})),seen=new Set();
+ rows.forEach((row,i)=>{
+ const fields=row.split(',').map(v=>v.trim()),[id,d,arm,...vs]=fields;
+ if(fields.length!==10||!lines.slice(1).some(l=>l.startsWith([id,d,arm].join(',')+','))||seen.has(d)||vs.some(v=>!/^\d+(\.\d+)?$/.test(v)||+v>=1e12))throw Error('Check schedule, duplicates or missing numbers on CSV row '+(i+2));
+ seen.add(d);const [n,p,u,c,e,m,w]=vs.map(Number);
+ if(!Number.isInteger(n)||!n||!c||!Number.isInteger(m))throw Error('Check diners, ingredient cost and unfilled requests on day '+d);
+ pairs[id-1][arm]={d,p:p*1000/n,u:u*1000/n,c:c/n,e:e/n,m,w}
+ });return pairs
+}
+let pairs=parse(demo),example=true;
+function render(){
+ const controls=['n','days','setup','rate'].map($);
+ if(controls.some(x=>!x.value||!x.validity.valid)){document.querySelectorAll('.hero,.grid,#plot').forEach(x=>x.style.visibility='hidden');txt('wins','Check input bounds');return}
+ document.querySelectorAll('.hero,.grid,#plot').forEach(x=>x.style.visibility='visible');
+ const [n,days,setup,rate]=controls.map(x=>+x.value),volume=n*days;
+ const avg=(a,k)=>mean(pairs.map(x=>x[a][k])),delta=k=>pairs.map(x=>x.usual[k]-x.choice[k]),plate=mean(delta('p')),pot=mean(delta('u')),waste=delta('p').map((x,i)=>x+delta('u')[i]),wait=-mean(delta('w')),miss=sum(pairs.map(x=>x.choice.m+x.usual.m));
+ const gross=mean(delta('c')),factor=gross>0?rate/100:1,extra=-mean(delta('e')),net=delta('c').map((x,i)=>x*factor+delta('e')[i]),annual=mean(net)*volume-setup,r=ci(net)*volume;
+ const blocked=miss>0||wait>1,good=annual-r>0&&mean(waste)>ci(waste);
+ txt('status',example?'Simulation • no campus data':'Imported • unverified field data');
+ txt('title',blocked?'Pause and fix service first.':annual<=0?'Rework the costs before expanding.':good?'Test a second dining hall.':'Keep the trial in one dining hall.');
+ txt('why',(example?'In this simulation, ':'In this file, ')+(blocked?'service failed the proposed checks.':annual<=0?'the rollout does not cover its costs.':good?'the lower estimates for savings and waste reduction are both positive. Verify invoices and student feedback before expanding.':'the evidence is too uncertain for rollout. Check more matched menus and actual purchasing costs.'));
+ txt('service',miss+' unfilled requests across both arms • wait change '+(wait>0?'+':'')+f(wait)+' min');
+ txt('net',money(annual));txt('range','95% paired range · '+money(annual-r)+' to '+money(annual+r));txt('scale',volume.toLocaleString('en-IN')+' covers · '+(mean(waste)*volume/1000).toFixed(0)+' kg net waste avoided');
+ const mx=Math.max(1,...['usual','choice'].map(a=>avg(a,'p')+avg(a,'u')));
+ $('bars').innerHTML=['usual','choice'].map(a=>{
+ const p=avg(a,'p'),u=avg(a,'u');return '<div class="line"><div>'+(a==='usual'?'Usual service':'Portion choice + staged batch')+'</div><div>'+f(p+u)+' g/diner</div></div><div class="bar">'+[p,u].map(v=>'<span style="width:'+100*v/mx+'%">'+(v/mx>.12?v.toFixed(1):'')+'</span>').join('')+'</div>'}).join('');
+ txt('shift','Plate waste '+(plate>0?'fell ':'changed by ')+f(plate>0?plate:-plate)+' g per diner. Unserved waste changed by '+(pot<0?'+':'')+f(-pot)+' g. Net reduction: '+f(mean(waste))+' g.');
+ $('cash').innerHTML=[['Ingredient saving at 100%',gross*volume],['Adjustment for purchasing',(factor-1)*gross*volume],['Extra operating expense',-extra*volume],['One-time setup',-setup],['First-year net',annual]].map(([l,x])=>'<div class="line"><span>'+l+'</span><span>'+money(x)+'</span></div>').join('');
+ txt('break',gross>0?'Break-even realisation: '+Math.max(0,(setup/volume+extra)/gross*100).toFixed(1)+'%. Values above 100% require a different cost structure.':'No positive ingredient savings. Cost increases are counted in full.');
+ txt('wins',net.filter(x=>x>0).length+' of 14 pairs positive');
+ const max=Math.max(.001,...net.map(Math.abs));
+ $('plot').innerHTML=net.map((x,i)=>'<div title="Pair '+(i+1)+' · ₹'+f(x)+'"><i style="height:'+48*Math.abs(x)/max+'%;'+(x>=0?'bottom:50%':'top:50%;background:#d26934')+'"></i><em>'+(i+1)+'</em></div>').join('');
+ $('tbody').innerHTML=pairs.map((x,i)=>'<tr>'+[i+1,x.usual.d,x.choice.d,f(waste[i]),f(net[i]),f(-delta('w')[i])].map(v=>'<td>'+v+'</td>').join('')+'</tr>').join('')
+}
+function save(s,name){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([s],{type:'text/csv'}));a.download=name+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
+$('plan').onclick=()=>save(plan,'field_plan');$('sample').onclick=()=>save(demo,'demo');$('pick').onclick=()=>$('file').click();
+$('file').onchange=async e=>{try{const file=e.target.files[0];if(!file)return;if(file.size>100000)throw Error('Expected a 28-row CSV.');const raw=await file.text();pairs=parse(raw);example=raw.replace(/\r/g,'').trim()===demo.trim();txt('err','');render()}catch(err){txt('err',err.message+' Previous results retained.')}finally{e.target.value=''}};
+$('restore').onclick=()=>{pairs=parse(demo);example=true;txt('err','');render()};
+document.querySelectorAll('input[type=number]').forEach(x=>x.oninput=render);$('reset').onclick=()=>{document.querySelectorAll('input[type=number]').forEach(x=>x.value=x.defaultValue);render()};render()
+</script></html>
